@@ -1,24 +1,89 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" role="img" aria-labelledby="t d">
-<title id="t">STM32 and ESP32 wireless controller architecture</title><desc id="d">STM32 control pipeline, ESP32 coprocessor and three mutually exclusive outputs: nRF24 RC, ESP-NOW RC and BLE HID gamepad.</desc>
-<defs><style>
-.bg{fill:#0b1220}.panel{fill:#142238;stroke:#35506e;stroke-width:2}.mcu{fill:#173456;stroke:#60a5fa;stroke-width:3}.esp{fill:#163b37;stroke:#34d399;stroke-width:3}.out{fill:#30294b;stroke:#a78bfa;stroke-width:2}.warn{fill:#3a2e1b;stroke:#f59e0b;stroke-width:2}.t{font:700 33px Arial;fill:#f8fafc}.sub{font:20px Arial;fill:#a9bdd3}.h{font:700 24px Arial;fill:#eaf2ff}.body{font:19px Arial;fill:#d0dbea}.small{font:16px Arial;fill:#9fb1c7}.path{fill:none;stroke:#67b8ff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.espPath{fill:none;stroke:#4ade80;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.modePath{fill:none;stroke:#c4b5fd;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-</style><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#67b8ff"/></marker><marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4ade80"/></marker><marker id="p" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#c4b5fd"/></marker></defs>
+<title id="t">STM32 and ESP32 wireless controller architecture</title>
+<desc id="d">STM32F411 control input and FreeRTOS pipeline with three output modes: nRF24 RC, ESP-NOW RC channels through ESP32, and BLE HID gamepad through ESP32.</desc>
+<defs>
+<style>
+.bg{fill:#0b1220}.panel{fill:#142238;stroke:#35506e;stroke-width:2}.mcu{fill:#173456;stroke:#60a5fa;stroke-width:3}.esp{fill:#163b37;stroke:#34d399;stroke-width:3}.out{fill:#30294b;stroke:#a78bfa;stroke-width:2}.warn{fill:#3a2e1b;stroke:#f59e0b;stroke-width:2}.t{font:700 33px Arial,sans-serif;fill:#f8fafc}.sub{font:20px Arial,sans-serif;fill:#a9bdd3}.h{font:700 24px Arial,sans-serif;fill:#eaf2ff}.body{font:19px Arial,sans-serif;fill:#d0dbea}.small{font:16px Arial,sans-serif;fill:#9fb1c7}.path{fill:none;stroke:#67b8ff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.espPath{fill:none;stroke:#4ade80;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.modePath{fill:none;stroke:#c4b5fd;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:9 8}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#67b8ff"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4ade80"/></marker>
+<marker id="p" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#c4b5fd"/></marker>
+</defs>
 <rect class="bg" width="1600" height="1050"/>
-<text x="70" y="75" class="t">STM32 + ESP32 WIRELESS RC / HID CONTROLLER</text><text x="72" y="112" class="sub">Control acquisition • mode selection • ESP32 coprocessor • mutually exclusive wireless outputs</text>
-<rect x="65" y="205" width="280" height="510" rx="20" class="panel"/><text x="92" y="250" class="h">Physical controls</text>
-<text x="94" y="302" class="body">• Joysticks (4 axes)</text><text x="94" y="343" class="body">• AUX potentiometers</text><text x="94" y="384" class="body">• Switches / buttons</text><text x="94" y="425" class="body">• 4×3 keypad</text><text x="94" y="466" class="body">• Rotary encoder</text><text x="94" y="507" class="body">• Battery sensing</text><text x="94" y="585" class="small">Analog and digital inputs</text><text x="94" y="612" class="small">feed the STM32 control pipeline.</text>
-<rect x="415" y="170" width="530" height="600" rx="24" class="mcu"/><text x="455" y="220" class="h">STM32F411CEU6</text><text x="455" y="255" class="small">ADC1 • TIM3 TRGO • Circular DMA • FreeRTOS</text>
-<rect x="470" y="300" width="420" height="85" rx="13" class="panel"/><text x="680" y="335" text-anchor="middle" class="h">Input acquisition</text><text x="680" y="365" text-anchor="middle" class="small">4 kHz ADC scan → DMA blocks → filtering</text>
-<path d="M345 455 H410 V343 H465" class="path" marker-end="url(#a)"/><path d="M680 385 V425" class="path" marker-end="url(#a)"/>
-<rect x="470" y="435" width="420" height="92" rx="13" class="panel"/><text x="680" y="472" text-anchor="middle" class="h">Control processing</text><text x="680" y="502" text-anchor="middle" class="small">Channel mapping • trims • failsafe • frame mailbox</text>
-<path d="M680 527 V565" class="path" marker-end="url(#a)"/><rect x="470" y="575" width="420" height="125" rx="13" class="warn"/><text x="680" y="612" text-anchor="middle" class="h">Operating-mode controller</text><text x="680" y="643" text-anchor="middle" class="small">Preflight / handshake • park radio • session verify</text><text x="680" y="670" text-anchor="middle" class="small">RC / ESP-NOW / BLE HID</text>
-<path d="M945 625 H1015" class="espPath" marker-end="url(#g)"/><text x="980" y="596" text-anchor="middle" class="small">USART1</text><text x="980" y="652" text-anchor="middle" class="small">921600 8-N-1</text><text x="980" y="675" text-anchor="middle" class="small">PB6/PB7 ↔ GPIO16/17</text>
-<rect x="1025" y="170" width="510" height="600" rx="24" class="esp"/><text x="1065" y="220" class="h">ESP32 coprocessor</text><text x="1065" y="255" class="small">UART parser • sequence / CRC • session manager</text>
-<rect x="1075" y="305" width="410" height="105" rx="14" class="panel"/><text x="1280" y="345" text-anchor="middle" class="h">Common control state</text><text x="1280" y="378" text-anchor="middle" class="small">RC channel payload / joystick state</text>
-<path d="M1280 410 V455" class="espPath" marker-end="url(#g)"/><rect x="1075" y="465" width="410" height="105" rx="14" class="out"/><text x="1280" y="505" text-anchor="middle" class="h">Select one wireless session</text><text x="1280" y="538" text-anchor="middle" class="small">ESP-NOW OR BLE HID (not concurrent)</text>
-<path d="M1175 570 V620 H1090 V690" class="modePath" marker-end="url(#p)"/><path d="M1385 570 V620 H1465 V690" class="modePath" marker-end="url(#p)"/>
-<rect x="1015" y="700" width="240" height="125" rx="14" class="out"/><text x="1135" y="742" text-anchor="middle" class="h">ESP-NOW RC</text><text x="1135" y="775" text-anchor="middle" class="small">8 channels • 50/100/200 Hz</text><text x="1135" y="802" text-anchor="middle" class="small">ESP-FC receiver</text>
-<rect x="1290" y="700" width="245" height="125" rx="14" class="out"/><text x="1412" y="742" text-anchor="middle" class="h">BLE HID gamepad</text><text x="1412" y="775" text-anchor="middle" class="small">NimBLE • HID reports</text><text x="1412" y="802" text-anchor="middle" class="small">PC / phone / host</text>
-<path d="M680 700 V850 H300 V930" class="modePath" marker-end="url(#p)"/><rect x="65" y="865" width="480" height="120" rx="16" class="out"/><text x="305" y="910" text-anchor="middle" class="h">Independent STM32 RC mode</text><text x="305" y="945" text-anchor="middle" class="body">nRF24L01+ → compatible RC receiver</text>
-<rect x="610" y="865" width="925" height="120" rx="16" class="warn"/><text x="650" y="910" class="h">Important distinction</text><text x="650" y="945" class="body">ESP-NOW carries RC channel packets. Bluetooth HID is a separate BLE gamepad mode.</text><text x="650" y="972" class="small">Host-side tests passed; target builds, pairing, RF range and end-to-end latency still require hardware validation.</text></svg>
+<text x="70" y="75" class="t">STM32 + ESP32 WIRELESS RC / HID CONTROLLER</text>
+<text x="72" y="112" class="sub">Control acquisition on STM32 • mode selection • ESP32 coprocessor • mutually exclusive wireless outputs</text>
+
+<!-- controls -->
+<rect x="65" y="205" width="280" height="510" rx="20" class="panel"/>
+<text x="92" y="250" class="h">Physical controls</text>
+<text x="94" y="302" class="body">• Joysticks (4 axes)</text>
+<text x="94" y="343" class="body">• AUX potentiometers</text>
+<text x="94" y="384" class="body">• Switches / buttons</text>
+<text x="94" y="425" class="body">• 4×3 keypad</text>
+<text x="94" y="466" class="body">• Rotary encoder</text>
+<text x="94" y="507" class="body">• Battery sensing</text>
+<text x="94" y="585" class="small">Analog and digital inputs</text>
+<text x="94" y="612" class="small">feed the STM32 control pipeline.</text>
+
+<!-- STM32 -->
+<rect x="415" y="170" width="530" height="600" rx="24" class="mcu"/>
+<text x="455" y="220" class="h">STM32F411CEU6</text>
+<text x="455" y="255" class="small">ADC1 • TIM3 TRGO • Circular DMA • FreeRTOS</text>
+
+<rect x="470" y="300" width="420" height="85" rx="13" class="panel"/>
+<text x="680" y="335" text-anchor="middle" class="h">Input acquisition</text>
+<text x="680" y="365" text-anchor="middle" class="small">4 kHz ADC scan → DMA blocks → filtering</text>
+<path d="M345 455 H410 V343 H465" class="path" marker-end="url(#a)"/>
+
+<path d="M680 385 V425" class="path" marker-end="url(#a)"/>
+<rect x="470" y="435" width="420" height="92" rx="13" class="panel"/>
+<text x="680" y="472" text-anchor="middle" class="h">Control processing</text>
+<text x="680" y="502" text-anchor="middle" class="small">Channel mapping • trims • failsafe • frame mailbox</text>
+
+<path d="M680 527 V565" class="path" marker-end="url(#a)"/>
+<rect x="470" y="575" width="420" height="125" rx="13" class="warn"/>
+<text x="680" y="612" text-anchor="middle" class="h">Operating-mode controller</text>
+<text x="680" y="643" text-anchor="middle" class="small">Preflight / handshake • park radio • session verify</text>
+<text x="680" y="670" text-anchor="middle" class="small">RC / ESP-NOW / BLE HID</text>
+
+<!-- UART ESP32 -->
+<path d="M945 625 H1015" class="espPath" marker-end="url(#g)"/>
+<text x="980" y="596" text-anchor="middle" class="small">USART1</text>
+<text x="980" y="652" text-anchor="middle" class="small">921600 8-N-1</text>
+<text x="980" y="675" text-anchor="middle" class="small">PB6/PB7 ↔ GPIO16/17</text>
+
+<rect x="1025" y="170" width="510" height="600" rx="24" class="esp"/>
+<text x="1065" y="220" class="h">ESP32 coprocessor</text>
+<text x="1065" y="255" class="small">UART parser • sequence / CRC • session manager</text>
+<rect x="1075" y="305" width="410" height="105" rx="14" class="panel"/>
+<text x="1280" y="345" text-anchor="middle" class="h">Common control state</text>
+<text x="1280" y="378" text-anchor="middle" class="small">RC channel payload / joystick state</text>
+<path d="M1280 410 V455" class="espPath" marker-end="url(#g)"/>
+<rect x="1075" y="465" width="410" height="105" rx="14" class="out"/>
+<text x="1280" y="505" text-anchor="middle" class="h">Select one wireless session</text>
+<text x="1280" y="538" text-anchor="middle" class="small">ESP-NOW OR BLE HID (not concurrent)</text>
+
+<!-- branches -->
+<path d="M1175 570 V620 H1090 V690" class="modePath" marker-end="url(#p)"/>
+<path d="M1385 570 V620 H1465 V690" class="modePath" marker-end="url(#p)"/>
+<rect x="1015" y="700" width="240" height="125" rx="14" class="out"/>
+<text x="1135" y="742" text-anchor="middle" class="h">ESP-NOW RC</text>
+<text x="1135" y="775" text-anchor="middle" class="small">8 channels • 50/100/200 Hz</text>
+<text x="1135" y="802" text-anchor="middle" class="small">ESP-FC receiver</text>
+<rect x="1290" y="700" width="245" height="125" rx="14" class="out"/>
+<text x="1412" y="742" text-anchor="middle" class="h">BLE HID gamepad</text>
+<text x="1412" y="775" text-anchor="middle" class="small">NimBLE • HID reports</text>
+<text x="1412" y="802" text-anchor="middle" class="small">PC / phone / host</text>
+
+<!-- independent nrf branch -->
+<path d="M680 700 V850 H300 V930" class="modePath" marker-end="url(#p)"/>
+<rect x="65" y="865" width="480" height="120" rx="16" class="out"/>
+<text x="305" y="910" text-anchor="middle" class="h">Independent STM32 RC mode</text>
+<text x="305" y="945" text-anchor="middle" class="body">nRF24L01+ → compatible RC receiver</text>
+
+<!-- caution -->
+<rect x="610" y="865" width="925" height="120" rx="16" class="warn"/>
+<text x="650" y="910" class="h">Important distinction</text>
+<text x="650" y="945" class="body">ESP-NOW carries RC channel packets. Bluetooth HID is a separate BLE gamepad mode.</text>
+<text x="650" y="972" class="small">Host-side tests passed; target MCU builds, pairing, RF range and end-to-end latency still require hardware validation.</text>
+</svg>

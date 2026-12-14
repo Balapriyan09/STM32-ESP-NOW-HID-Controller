@@ -20,4 +20,4 @@ Observed result: **ALL HOST CHECKS PASSED**.
 
 The compiler emitted non-fatal warnings from the host stubs / an unused diagnostic parameter. The test runner returned success.
 
-These are host-side tests with stubs. They do **not** validate target MCU builds, actual RF pairing, BLE host interoperability, receiver behaviour, packet loss or end-to-end latency on physical hardware.
+These are host-side tests with stubs. They do **not** validate ESP32 target compilation, STM32 target compilation, actual RF pairing, BLE host interoperability, receiver behavior, or end-to-end latency on physical hardware.

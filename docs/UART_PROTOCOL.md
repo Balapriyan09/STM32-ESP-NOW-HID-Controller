@@ -58,7 +58,7 @@ The ESP32 replies with a two-byte payload: acknowledged sequence number and resu
 | 12 | 1 | Switch bitmap (SW1–SW8 bits) |
 | 13 | 1 | Status flags |
 
-The ESP32 converts the state into eight RC channel values (1000–2000 us) and passes them to its ESP-NOW transmitter. Current source defaults map CH0=roll, CH1=pitch, CH2=throttle (with AUX1 hybrid blend) and CH3=yaw. CH4–CH7 are mapped to L1/L2/R1/R2 switch bits by `espnow_config.h`.
+The ESP32 converts the state into eight RC channel values (1000–2000 µs) and passes them to its ESP-NOW transmitter. Current source defaults map CH0=roll, CH1=pitch, CH2=throttle (with AUX1 hybrid blend) and CH3=yaw. CH4–CH7 are mapped to L1/L2/R1/R2 switch bits by `espnow_config.h`.
 
 ## JOYSTICK_STATE payload (15 bytes)
 

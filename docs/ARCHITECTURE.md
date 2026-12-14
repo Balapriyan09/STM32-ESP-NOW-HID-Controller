@@ -1,10 +1,10 @@
 # System architecture
 
-## Board responsibilities
+## 1. Board responsibilities
 
 ### STM32F411CEU6 transmitter
 
-The STM32 owns the physical controls and input-side processing:
+The STM32 owns the physical controls and all input-side processing:
 
 1. TIM3 TRGO triggers ADC1 scans at a configured 4 kHz.
 2. ADC1 writes seven channels into a circular DMA buffer.
@@ -24,7 +24,7 @@ The ESP32 never samples the joysticks. It receives framed control data from the 
 
 `ConnectionManager` is the session state machine. It starts only the selected output, verifies its startup/shutdown state, tracks UART freshness and applies the selected failsafe policy.
 
-## Data paths
+## 2. Data paths
 
 ### ESP-NOW RC session
 
@@ -91,7 +91,7 @@ This is a separate output mode from ESP-NOW. ESP-NOW sends RC channels to an ESP
 
 The STM32 can also operate its nRF24L01+ radio directly. In this mode, USART1 is disabled, the ESP32 is idle, and the STM32 radio task sends the nRF24 RC protocol frames to its compatible receiver.
 
-## Mode safety and transition rules
+## 3. Mode safety and transition rules
 
 The STM32 operating-mode FSM has a preflight/handshake and radio gate:
 
@@ -104,7 +104,7 @@ The STM32 operating-mode FSM has a preflight/handshake and radio gate:
 
 The ESP32 `ConnectionManager` also ensures one output mode at a time. In ESP-NOW mode, BLE is periodically quiesced and kept inactive.
 
-## UART ownership and scheduling
+## 4. UART ownership and scheduling
 
 The STM32 `bluetooth_uart.c` module owns USART1 directly:
 
@@ -117,7 +117,7 @@ The STM32 `bluetooth_uart.c` module owns USART1 directly:
 
 Control frames use a priority queue. Joystick/control streaming uses a latest-wins slot so stale queued input frames are not replayed after a UART stall.
 
-## Failsafe behaviour
+## 5. Failsafe behaviour
 
 The STM32 sends the requested ESP-NOW failsafe policy in the `ENTER_ESPNOW_MODE` command:
 
