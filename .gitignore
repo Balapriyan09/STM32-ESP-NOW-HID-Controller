@@ -1,0 +1,36 @@
+# STM32CubeIDE / CubeMX generated output
+STM32/Debug/
+STM32/Release/
+STM32/.settings/language.settings.xml
+
+# Embedded build output
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+*.list
+*.cyclo
+*.su
+build/
+.pio/
+.vscode/
+
+# Arduino generated output
+ESP32/ESP32_RC_Coprocessor/build/
+ESP32/ESP32_RC_Coprocessor/.pio/
+ESP32/ESP32_RC_Coprocessor/*.elf
+ESP32/ESP32_RC_Coprocessor/*.bin
+
+# Host test executables
+ESP32/ESP32_RC_Coprocessor/test/test_manager
+ESP32/ESP32_RC_Coprocessor/test/verify_vs_txcpp
+ESP32/ESP32_RC_Coprocessor/test/trace_regression
+ESP32/ESP32_RC_Coprocessor/test/logic_latency_final
+
+# OS/editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
